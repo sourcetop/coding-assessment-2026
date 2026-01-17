@@ -1,47 +1,54 @@
 <?php
 
-/**
- * Invoice Class
- *
- * Handles invoice creation and management
- * Started: 2 weeks ago
- * Last modified: Friday (was in a hurry)
- */
-class Invoice {
-
+class Invoice
+{
     private $customer;
     private $items = [];
     private $discount = 0;
     private $id;
     private $createdAt;
 
-    public function __construct($customerName) {
-        $this->customer = $customerName;
-        $this->id = time(); // Not sure if this is the best approach...
+    public function __construct($customerName)
+    {
+        $this->customer  = $customerName;
+        $this->id        = $this->generateInvoiceId();
         $this->createdAt = date('Y-m-d H:i:s');
     }
 
-    /**
-     * Add an item to the invoice
-     * Note: Make sure to use consistent naming!
-     */
-    public function addItem($name, $price, $quantity) {
-        // No validation yet - add later?
+    private function generateInvoiceId()
+    {
+        return 'INV-' . date('Ymd') . '-' . random_int(1000, 9999);
+    }
+
+    public function addItem($name, $price, $quantity)
+    {
+        $name = trim($name);
+        $this->validateItem($name, $price, $quantity);
         $this->items[] = [
-            'name' => $name,
-            'price' => $price,
-            'qty' => $quantity  // Using 'qty' here
+            'name'     => $name,
+            'price'    => $price,
+            'quantity' => $quantity,
         ];
     }
 
-    /**
-     * Calculate total
-     * BUG: This doesn't match up with addItem() - need to fix
-     */
+    private function  validateItem($name, $price, $quantity)
+    {
+        if ($name === '') {
+            throw new InvalidArgumentException('Item name cannot be empty');
+        }
+
+        if (!is_numeric($price) || $price < 0) {
+            throw new InvalidArgumentException('Item price must be numeric and it should be greater than equal to 0');
+        }
+
+        if ($quantity < 1) {
+            throw new InvalidArgumentException('Item quantity must be greater than 0 or equal to 1');
+        }
+    }
+
     public function getTotal() {
         $total = 0;
         foreach ($this->items as $item) {
-            // Accessing 'quantity' but we stored it as 'qty'!
             $total += $item['price'] * $item['quantity'];
         }
         return $total - $this->discount;
@@ -64,30 +71,18 @@ class Invoice {
         throw new Exception("Discount feature incomplete - need business rules from client");
     }
 
-    /**
-     * Get invoice ID
-     */
     public function getId() {
         return $this->id;
     }
 
-    /**
-     * Get customer name
-     */
     public function getCustomer() {
         return $this->customer;
     }
 
-    /**
-     * Get items array
-     */
     public function getItems() {
         return $this->items;
     }
 
-    /**
-     * Convert invoice to array for JSON serialization
-     */
     public function toArray() {
         return [
             'id' => $this->id,
@@ -95,25 +90,78 @@ class Invoice {
             'items' => $this->items,
             'discount' => $this->discount,
             'total' => $this->getTotal(),
-            'created_at' => $this->createdAt
+            'created_at' => $this->createdAt,
         ];
     }
 
-    /**
-     * Save invoice to file
-     * FIXME: This overwrites everything! Need to fix but running out of time
-     * Should APPEND to the file, not replace it
-     */
-    public function saveToFile($filename = 'data/invoices.json') {
-        $data = $this->toArray();
+    public function saveToFile($filename = 'data/invoices.json')
+    {
+        $this->isDirectoryExists($filename);
+        $invoices = $this->loadInvoices($filename);
 
-        // This is wrong - overwrites the whole file!
-        // Should load existing invoices and append
-        // But json_encode is easier for now...
-        file_put_contents($filename, json_encode($data, JSON_PRETTY_PRINT));
+        if ($this->isInvoiceExists($invoices)) {
+            throw new RuntimeException("Invoice already exists: {$this->id}");
+        }
 
-        // TODO: Fix this before client demo!
+        $invoices[] = $this->toArray();
+
+        $this->writeInvoices($filename, $invoices);
+
         return true;
+    }
+
+    private function isDirectoryExists($filename)
+    {
+        $directory = dirname($filename);
+        if (!is_dir($directory)) {
+            mkdir($directory, 0777, true);
+        }
+    }
+
+    private function loadInvoices($filename)
+    {
+        if (!file_exists($filename)) {
+            return [];
+        }
+
+        $contents = file_get_contents($filename);
+        if ($contents === false) {
+            throw new RuntimeException('Unable to read invoice file');
+        }
+
+        $data = json_decode($contents, true);
+        if ($data === null && json_last_error() !== JSON_ERROR_NONE) {
+            throw new RuntimeException('Invalid JSON in invoice file');
+        }
+
+        return isset($data['id']) ? [$data] : (array) $data;
+    }
+
+    private function isInvoiceExists($invoices)
+    {
+        foreach ($invoices as $invoice) {
+            if (($invoice['id'] ?? null) === $this->id) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function writeInvoices($filename, $invoices)
+    {
+        $json = json_encode($invoices, JSON_PRETTY_PRINT);
+        if ($json === false) {
+            throw new RuntimeException('Failed to encode invoice data');
+        }
+
+        $tmpFile = $filename . '.tmp';
+
+        if (file_put_contents($tmpFile, $json, LOCK_EX) === false) {
+            throw new RuntimeException('Failed to write invoice file');
+        }
+
+        rename($tmpFile, $filename);
     }
 
     /**

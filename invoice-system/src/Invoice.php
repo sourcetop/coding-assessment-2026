@@ -7,7 +7,8 @@
  * Started: 2 weeks ago
  * Last modified: Friday (was in a hurry)
  */
-class Invoice {
+class Invoice
+{
 
     private $customer;
     private $items = [];
@@ -15,9 +16,10 @@ class Invoice {
     private $id;
     private $createdAt;
 
-    public function __construct($customerName) {
+    public function __construct($customerName)
+    {
         $this->customer = $customerName;
-        $this->id = time(); // Not sure if this is the best approach...
+        $this->id = time();
         $this->createdAt = date('Y-m-d H:i:s');
     }
 
@@ -25,7 +27,8 @@ class Invoice {
      * Add an item to the invoice
      * Note: Make sure to use consistent naming!
      */
-    public function addItem($name, $price, $quantity) {
+    public function addItem($name, $price, $quantity)
+    {
         // No validation yet - add later?
         $this->items[] = [
             'name' => $name,
@@ -38,11 +41,12 @@ class Invoice {
      * Calculate total
      * BUG: This doesn't match up with addItem() - need to fix
      */
-    public function getTotal() {
+    public function getTotal()
+    {
         $total = 0;
         foreach ($this->items as $item) {
             // Accessing 'quantity' but we stored it as 'qty'!
-            $total += $item['price'] * $item['quantity'];
+            $total += $item['price'] * (isset($item['quantity']) ? $item['quantity'] : $item['qty']);
         }
         return $total - $this->discount;
     }
@@ -52,7 +56,8 @@ class Invoice {
      * TODO: Should discounts apply before or after tax?
      * TODO: Client hasn't decided on the business rules yet
      */
-    public function applyDiscount($percent) {
+    public function applyDiscount($percent)
+    {
         // Started implementing but not sure about requirements
         // throw new Exception("Not implemented - waiting on client clarification");
 
@@ -67,28 +72,32 @@ class Invoice {
     /**
      * Get invoice ID
      */
-    public function getId() {
+    public function getId()
+    {
         return $this->id;
     }
 
     /**
      * Get customer name
      */
-    public function getCustomer() {
+    public function getCustomer()
+    {
         return $this->customer;
     }
 
     /**
      * Get items array
      */
-    public function getItems() {
+    public function getItems()
+    {
         return $this->items;
     }
 
     /**
      * Convert invoice to array for JSON serialization
      */
-    public function toArray() {
+    public function toArray()
+    {
         return [
             'id' => $this->id,
             'customer' => $this->customer,
@@ -104,7 +113,8 @@ class Invoice {
      * FIXME: This overwrites everything! Need to fix but running out of time
      * Should APPEND to the file, not replace it
      */
-    public function saveToFile($filename = 'data/invoices.json') {
+    public function saveToFile($filename = 'data/invoices.json')
+    {
         $data = $this->toArray();
 
         // This is wrong - overwrites the whole file!
@@ -120,7 +130,8 @@ class Invoice {
      * Load invoice from file by ID
      * Started this but didn't finish testing it
      */
-    public static function loadFromFile($id, $filename = 'data/invoices.json') {
+    public static function loadFromFile($id, $filename = 'data/invoices.json')
+    {
         if (!file_exists($filename)) {
             throw new Exception("Invoice file not found");
         }

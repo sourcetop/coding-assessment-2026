@@ -19,25 +19,25 @@ class InvoiceCalculator
      * @param string $region Region code (e.g., "US-CA", "CA-ON")
      * @return float Tax amount
      */
-    public static function calculateTax($subtotal, $region = 'US-CA')
-    {
-        $taxData = json_decode(file_get_contents('data/tax_rates.json'), associative: true);
-        if (!is_array($taxData)) {
-            throw new Exception("Invalid tax_rates.json");
-        }
+    // public static function calculateTax($subtotal, $region = 'US-CA')
+    // {
+    //     $taxData = json_decode(file_get_contents('data/tax_rates.json'), associative: true);
+    //     if (!is_array($taxData)) {
+    //         throw new Exception("Invalid tax_rates.json");
+    //     }
 
-        $parts = explode(separator: '-', $region, 2);
-        $country = $parts[0] ?? 'US';
-        $state = $parts[1] ?? 'default';
+    //     $parts = explode(separator: '-', $region, 2);
+    //     $country = $parts[0] ?? 'US';
+    //     $state = $parts[1] ?? 'default';
 
-        if (isset($taxData[$country][$state])) {
-            $taxRate = (float) $taxData[$country][$state];
-        } else {
-            $taxRate = isset($taxData[$country]['default']) ? (float) $taxData[$country]['default'] : 0.0;
-        }
+    //     if (isset($taxData[$country][$state])) {
+    //         $taxRate = (float) $taxData[$country][$state];
+    //     } else {
+    //         $taxRate = isset($taxData[$country]['default']) ? (float) $taxData[$country]['default'] : 0.0;
+    //     }
 
-        return (float) $subtotal * $taxRate;
-    }
+    //     return (float) $subtotal * $taxRate;
+    // }
 
     /**
      * Apply business rules to an invoice

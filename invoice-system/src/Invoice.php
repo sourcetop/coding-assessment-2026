@@ -7,6 +7,8 @@
  * Started: 2 weeks ago
  * Last modified: Friday (was in a hurry)
  */
+
+require_once __DIR__ . '/InvoiceValidator.php';
 class Invoice
 {
 
@@ -18,7 +20,7 @@ class Invoice
 
     public function __construct($customerName)
     {
-        $this->customer = $customerName;
+        $this->customer = InvoiceValidator::customerName($customerName);
         $this->id = time();
         $this->createdAt = date('Y-m-d H:i:s');
     }

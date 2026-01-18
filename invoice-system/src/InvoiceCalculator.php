@@ -6,7 +6,8 @@
  * Static utility methods for business logic
  * Client keeps changing their mind on requirements...
  */
-class InvoiceCalculator {
+class InvoiceCalculator
+{
 
     /**
      * Calculate tax for an invoice
@@ -18,20 +19,24 @@ class InvoiceCalculator {
      * @param string $region Region code (e.g., "US-CA", "CA-ON")
      * @return float Tax amount
      */
-    public static function calculateTax($subtotal, $region = 'US-CA') {
-        // TEMPORARY hardcoded value - need to load from JSON
-        // Client said tax rates change frequently so should be in config
-        $taxRate = 0.10;
+    public static function calculateTax($subtotal, $region = 'US-CA')
+    {
+        $taxData = json_decode(file_get_contents('data/tax_rates.json'), associative: true);
+        if (!is_array($taxData)) {
+            throw new Exception("Invalid tax_rates.json");
+        }
 
-        // TODO: Load from tax_rates.json like this:
-        // $taxData = json_decode(file_get_contents('data/tax_rates.json'), true);
-        // Parse $region to get country and state
-        // Look up actual rate
-        // Handle default rates
-        //
-        // Ran out of time Friday, will fix Monday
+        $parts = explode(separator: '-', $region, 2);
+        $country = $parts[0] ?? 'US';
+        $state = $parts[1] ?? 'default';
 
-        return $subtotal * $taxRate;
+        if (isset($taxData[$country][$state])) {
+            $taxRate = (float) $taxData[$country][$state];
+        } else {
+            $taxRate = isset($taxData[$country]['default']) ? (float) $taxData[$country]['default'] : 0.0;
+        }
+
+        return (float) $subtotal * $taxRate;
     }
 
     /**
@@ -49,7 +54,8 @@ class InvoiceCalculator {
      * @param Invoice $invoice
      * @return Invoice Modified invoice
      */
-    public static function applyBusinessRules($invoice) {
+    public static function applyBusinessRules($invoice)
+    {
         // Need to figure out requirements first
 
         // Pseudo-code for what they MIGHT want:
@@ -76,7 +82,8 @@ class InvoiceCalculator {
      * @param array $item Item with price and quantity/qty
      * @return float Line item total
      */
-    public static function calculateLineItem($item) {
+    public static function calculateLineItem($item)
+    {
         $price = $item['price'];
 
         // Handle both 'quantity' and 'qty' naming
@@ -93,7 +100,8 @@ class InvoiceCalculator {
      * @param float $amount
      * @return string Formatted currency
      */
-    public static function formatCurrency($amount) {
+    public static function formatCurrency($amount)
+    {
         return '$' . number_format($amount, 2);
     }
 
@@ -108,7 +116,8 @@ class InvoiceCalculator {
      * - At least one item
      * - etc.
      */
-    public static function validateInvoice($invoice) {
+    public static function validateInvoice($invoice)
+    {
         $errors = [];
 
         // TODO: Add actual validation logic

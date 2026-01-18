@@ -288,32 +288,54 @@ class InvoiceTest
     {
         $testFile = __DIR__ . '/../data/test_invoices.json';
 
-        if (file_exists($testFile)) {
-            unlink($testFile);
+        // Reset file without unlink
+        $dir = dirname($testFile);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0777, true);
         }
+        file_put_contents($testFile, "[]");
 
         $invoice1 = new Invoice("Customer 1");
         $invoice1->addItem("Item A", 100.00, 1);
+        $invoice1->setDiscountAmount(2.00);
         $invoice1->saveToFile($testFile);
 
         $invoice2 = new Invoice("Customer 2");
         $invoice2->addItem("Item B", 200.00, 1);
+        $invoice2->setDiscountAmount(2.00);
         $invoice2->saveToFile($testFile);
+
+        $contents = file_get_contents($testFile);
+        $decoded = json_decode($contents, true);
+
+        $this->assert(
+            is_array($decoded) &&
+            isset($decoded[0]['subtotal'], $decoded[0]['discount'], $decoded[0]['total']) &&
+            isset($decoded[1]['subtotal'], $decoded[1]['discount'], $decoded[1]['total']),
+            "test_save_and_load - subtotal/discount/total fields exist",
+            "Saved JSON should contain subtotal, discount, total for each invoice"
+        );
+
+        $this->assertFloatEquals((float) $decoded[0]['subtotal'], 100.00, "test_save_and_load - invoice1 subtotal", "Invoice1 subtotal should be 100.00");
+        $this->assertFloatEquals((float) $decoded[0]['discount'], 2.00, "test_save_and_load - invoice1 discount", "Invoice1 discount should be 2.00");
+        $this->assertFloatEquals((float) $decoded[0]['total'], 98.00, "test_save_and_load - invoice1 total", "Invoice1 total should be 98.00");
+
+        $this->assertFloatEquals((float) $decoded[1]['subtotal'], 200.00, "test_save_and_load - invoice2 subtotal", "Invoice2 subtotal should be 200.00");
+        $this->assertFloatEquals((float) $decoded[1]['discount'], 2.00, "test_save_and_load - invoice2 discount", "Invoice2 discount should be 2.00");
+        $this->assertFloatEquals((float) $decoded[1]['total'], 198.00, "test_save_and_load - invoice2 total", "Invoice2 total should be 198.00");
 
         try {
             $loaded = Invoice::loadFromFile($invoice1->getId(), $testFile);
             $this->assert(
                 $loaded->getCustomer() === "Customer 1",
-                "test_save_and_load",
+                "test_save_and_load - load invoice1",
                 "Should be able to load first invoice"
             );
         } catch (Exception $e) {
-            $this->assert(false, "test_save_and_load", "Failed to load invoice: " . $e->getMessage());
+            $this->assert(false, "test_save_and_load - load invoice1", "Failed to load invoice: " . $e->getMessage());
         }
 
-        // if (file_exists($testFile)) {
-        //     unlink($testFile);
-        // }
+        // no unlink at end
     }
 }
 

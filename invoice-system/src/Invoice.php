@@ -83,6 +83,7 @@ class Invoice
             'id' => $this->id,
             'customer' => $this->customer,
             'items' => $this->items,
+            'subtotal' => $this->getSubtotal(),
             'discount' => $this->discount,
             'total' => $this->getTotal(),
             'created_at' => $this->createdAt,

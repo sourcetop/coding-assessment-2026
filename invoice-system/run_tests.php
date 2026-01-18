@@ -6,6 +6,7 @@
  * Runs all tests in the tests/ directory
  * No external dependencies required
  */
+require_once __DIR__ . '/vendor/autoload.php';
 
 echo "\n";
 echo "╔════════════════════════════════════════════════════════════╗\n";

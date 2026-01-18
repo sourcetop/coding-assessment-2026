@@ -33,6 +33,7 @@ class InvoiceTest
         $this->test_customer_name_empty_throws();
 
         $this->test_create_invoice();
+        $this->test_invoice_id();
         $this->test_calculate_total();
         $this->test_add_multiple_items();
 
@@ -82,11 +83,33 @@ class InvoiceTest
     private function test_create_invoice()
     {
         $invoice = new Invoice("Test Customer");
-
         $this->assert(
             $invoice->getCustomer() === "Test Customer",
             "test_create_invoice",
             "Customer name should match"
+        );
+    }
+
+    private function test_invoice_id(): void
+    {
+        $invoice1 = new Invoice("Customer 1");
+        $invoice2 = new Invoice("Customer 2");
+
+        $id1 = $invoice1->getId();
+        $id2 = $invoice2->getId();
+
+        $idRegex = '/^INV-[0-9A-Z]+$/';
+
+        $this->assert(
+            !empty($id1) && preg_match($idRegex, $id1) === 1,
+            "test_invoice_id - format",
+            "Invoice ID should match INV-<BASE36>, got: " . $id1
+        );
+
+        $this->assert(
+            $id1 !== $id2,
+            "test_invoice_id - unique",
+            "Invoice IDs should be unique but both were: " . $id1
         );
     }
 

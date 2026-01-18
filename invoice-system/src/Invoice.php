@@ -7,8 +7,9 @@
  * Started: 2 weeks ago
  * Last modified: Friday (was in a hurry)
  */
-
+require_once __DIR__ . '/InvoiceIdGenerator.php';
 require_once __DIR__ . '/InvoiceValidator.php';
+
 class Invoice
 {
 
@@ -21,7 +22,8 @@ class Invoice
     public function __construct($customerName)
     {
         $this->customer = InvoiceValidator::customerName($customerName);
-        $this->id = time();
+        $nodeId = (int) (getenv('INVOICE_NODE_ID') ?: 1);
+        $this->id = InvoiceIdGenerator::nextId($nodeId);
         $this->createdAt = date('Y-m-d H:i:s');
     }
 

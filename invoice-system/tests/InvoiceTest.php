@@ -28,6 +28,7 @@ class InvoiceTest
 
         $this->test_validate_invoice();
 
+        $this->test_pdf_generation();
         $this->test_save_and_load();
 
         echo "\n" . str_repeat("=", 50) . "\n";
@@ -149,8 +150,8 @@ class InvoiceTest
     private function test_apply_discount()
     {
         $invoice = new Invoice("Discount Customer");
-        $invoice->addItem("A", 100.00, 2);
-        $invoice->applyDiscount(10);
+        $invoice->addItem("A", 100.00, 2); // subtotal 200
+        $invoice->applyDiscount(10);       // 10% => 20
 
         $this->assertFloatEquals(
             $invoice->getDiscount(),
@@ -170,7 +171,7 @@ class InvoiceTest
     private function test_business_rules_discount()
     {
         $invoice = new Invoice("Business Rules Customer");
-        $invoice->addItem("Service", 1200.00, 1);
+        $invoice->addItem("Service", 1200.00, 1); // discountable 1200
 
         InvoiceCalculator::applyBusinessRules($invoice); // 5% => 60
 
@@ -250,6 +251,39 @@ class InvoiceTest
     }
 
 
+    private function test_pdf_generation()
+    {
+        $invoice = new Invoice("PDF Customer");
+        $invoice->addItem("Item 1", 10.00, 2);
+        $invoice->addItem("Item 2", 5.00, 1);
+
+        // add discount
+        $invoice->setDiscountAmount(2.00);
+
+        $pdfGen = new PDFGenerator();
+        $pdfPath = $pdfGen->generatePDF($invoice);
+
+        $this->assert(
+            file_exists($pdfPath),
+            "test_pdf_generation - file exists",
+            "PDF file was not created at: " . $pdfPath
+        );
+
+        $this->assert(
+            filesize($pdfPath) > 0,
+            "test_pdf_generation - file not empty",
+            "PDF file is empty: " . $pdfPath
+        );
+
+        $start = file_get_contents($pdfPath, false, null, 0, 4);
+        $this->assert(
+            $start === "%PDF",
+            "test_pdf_generation - pdf signature",
+            "File is not a valid PDF: " . $pdfPath
+        );
+    }
+
+
     private function test_save_and_load()
     {
         $testFile = __DIR__ . '/../data/test_invoices.json';
@@ -259,7 +293,7 @@ class InvoiceTest
         }
 
         $invoice1 = new Invoice("Customer 1");
-        $invoice1->addItem("Item A", 100.20, 2);
+        $invoice1->addItem("Item A", 100.00, 1);
         $invoice1->saveToFile($testFile);
 
         $invoice2 = new Invoice("Customer 2");
@@ -276,6 +310,10 @@ class InvoiceTest
         } catch (Exception $e) {
             $this->assert(false, "test_save_and_load", "Failed to load invoice: " . $e->getMessage());
         }
+
+        // if (file_exists($testFile)) {
+        //     unlink($testFile);
+        // }
     }
 }
 

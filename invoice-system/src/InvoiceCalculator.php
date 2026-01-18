@@ -52,6 +52,11 @@ class InvoiceCalculator
         return $price * $quantity;
     }
 
+    public static function formatCurrency($amount)
+    {
+        return '$' . number_format((float) $amount, 2);
+    }
+
     public static function validateInvoice($invoice)
     {
         $errors = [];

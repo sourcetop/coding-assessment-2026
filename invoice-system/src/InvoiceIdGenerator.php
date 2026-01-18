@@ -16,7 +16,7 @@ class InvoiceIdGenerator
         $ms = (int) floor(microtime(true) * 1000);
 
         if ($ms === self::$lastMs) {
-            self::$seq = (self::$seq + 1) & 0xFFF; 
+            self::$seq = (self::$seq + 1) & 0xFFF;
             if (self::$seq === 0) {
                 do {
                     $ms = (int) floor(microtime(true) * 1000);

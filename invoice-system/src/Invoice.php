@@ -1,12 +1,5 @@
 <?php
 
-/**
- * Invoice Class
- *
- * Handles invoice creation and management
- * Started: 2 weeks ago
- * Last modified: Friday (was in a hurry)
- */
 require_once __DIR__ . '/InvoiceIdGenerator.php';
 require_once __DIR__ . '/InvoiceValidator.php';
 
@@ -27,24 +20,14 @@ class Invoice
         $this->createdAt = date('Y-m-d H:i:s');
     }
 
-    /**
-     * Add an item to the invoice
-     * Note: Make sure to use consistent naming!
-     */
-    public function addItem($name, $price, $quantity)
+    public function addItem($name, $price, $qty, $isSale = false)
     {
-        // No validation yet - add later?
-        $this->items[] = [
-            'name' => $name,
-            'price' => $price,
-            'qty' => $quantity  // Using 'qty' here
-        ];
+        $item = InvoiceValidator::validateItem($name, $price, $qty);
+        $item['sale'] = (bool) $isSale;
+        $this->items[] = $item;
     }
 
-    /**
-     * Calculate total
-     * BUG: This doesn't match up with addItem() - need to fix
-     */
+
     public function getTotal()
     {
         $total = 0;

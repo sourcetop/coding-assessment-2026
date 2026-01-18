@@ -148,13 +148,11 @@ class InvoiceTest
         $invoice->addItem("Item 2", 15.00, 3);
         $invoice->addItem("Item 3", 5.00, 1);
 
-        $expected = 20.00 + 45.00 + 5.00; // = 70.00
-        $actual = $invoice->getTotal();
-
-        $this->assert(
-            $actual === $expected,
+        $this->assertFloatEquals(
+            $invoice->getTotal(),
+            70.00,
             "test_add_multiple_items",
-            "Total should be $70.00, got $" . number_format($actual, 2)
+            "Total should be 70.00"
         );
     }
 
